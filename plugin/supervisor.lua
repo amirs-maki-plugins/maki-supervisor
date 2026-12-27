@@ -561,8 +561,19 @@ maki.api.register_command({
   handler = function(opts)
     local args = (opts and opts.args or ""):gsub("%s+$", "")
     maki.async.spawn(function()
+      local session = focused_session()
+      if session then
+        local ok, renamed, rename_err = pcall(maki.session.set_title, {
+          id = session,
+          title = "supervisor",
+        })
+        if not ok or not renamed then
+          maki.log.warn("supervisor: rename failed: "
+            .. tostring(ok and rename_err or renamed))
+        end
+      end
       local text = string.format(SUPERVISOR_PROMPT, args)
-      local state, err = maki.session.prompt(text, { session = focused_session() })
+      local state, err = maki.session.prompt(text, { session = session })
       if not state then
         maki.ui.flash("supervisor: " .. tostring(err))
       end

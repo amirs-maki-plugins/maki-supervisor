@@ -7,3 +7,4 @@ env = true
 run = true
 agent = true
 session_write = true
+session_settings = true
