@@ -15,6 +15,10 @@ Layers two monitor slots:
 Provides `supervisor_session`, `supervisor_judge`, `/supervisor`,
 `/supervisor-stop`, `/supervisor-status`, `/supervisor-ignore`.
 
+The plugin stays unloaded, with one warning and no tools or commands, when
+`maki-monitor` is not loaded. Its package name sorts before `maki-supervisor`,
+so the monitor tools exist when this plugin loads.
+
 Requires the `maki-monitor` package. Permissions: `fs_read`, `fs_write`,
 `env`, `run`, `agent`, `session_write`. `MAKI_MONITOR_STATE_ROOT` and
 `MAKI_MONITOR_CONFIG_ROOT` override the roots for tests.

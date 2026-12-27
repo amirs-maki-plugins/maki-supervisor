@@ -1,3 +1,17 @@
+-- maki-monitor owns the watch engine and declares the slots this plugin
+-- layers. Without it there is nothing to plug into, so the plugin stays inert
+-- (no tools, no commands, no layers) and logs one warning. The monitor
+-- package name sorts before maki-supervisor, so its tools exist by now.
+local function monitor_loaded()
+  local ok, tool = pcall(maki.api.get_tool, "monitor_list")
+  return ok and tool ~= nil
+end
+
+if not monitor_loaded() then
+  maki.log.warn("supervisor: maki-monitor is not loaded, skipping this plugin")
+  return
+end
+
 local SUPERVISOR_SUBDIR = "supervisor"
 local WAKE_DISPLAY = "supervisor: agents unfinished"
 local MIN_WAKE = 60

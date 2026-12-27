@@ -367,3 +367,32 @@ fn monitor_release_supervisor_key_marks_the_registry_stopped() {
     host.event_handle()
         .end_session(session, maki_lua::SessionEndReason::Shutdown);
 }
+
+
+#[test]
+fn supervisor_does_not_load_without_monitor() {
+    isolate_env();
+    let reg = Arc::new(ToolRegistry::new());
+    let host = PluginHost::new(Arc::clone(&reg)).unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    host.load_package(
+        "maki-supervisor",
+        root,
+        manifest_permissions(root),
+        Default::default(),
+    )
+    .unwrap();
+    assert!(!reg.has("supervisor_session"), "no supervisor tools without monitor");
+    assert!(!reg.has("supervisor_judge"), "no supervisor tools without monitor");
+    let names: Vec<String> = host
+        .command_reader()
+        .load()
+        .commands
+        .iter()
+        .map(|c| c.name.to_string())
+        .collect();
+    assert!(
+        !names.iter().any(|n| n.starts_with("/supervisor")),
+        "no supervisor commands without monitor: {names:?}"
+    );
+}
